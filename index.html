@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MIS NOTAS v2.0 — Base de Conocimiento Técnica Offline</title>
+  <link rel="icon" type="image/png" href="ICON.png">
+
+  <!-- Hojas de estilo locales en orden estricto (cero dependencias externas) -->
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/themes/nord.css">
+  <link rel="stylesheet" href="css/themes/sepia.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/print.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Banner de reconexión rápida de carpeta local (visible al reabrir si hubo carpeta previa) -->
+    <div class="reconnect-banner hidden" id="reconnect-banner" role="status">
+      <span id="reconnect-banner-text">Última carpeta usada: —. Pulsa para reconectar y leer los cambios del disco.</span>
+      <div class="reconnect-banner-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-reconnect-banner">Reconectar carpeta</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-dismiss-reconnect" aria-label="Ocultar aviso">Ocultar</button>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         ESPACIO DE TRABAJO PRINCIPAL (3 COLUMNAS)
+         ==================================================================== -->
+    <div class="app-workspace">
+
+      <!-- 1. BARRA LATERAL IZQUIERDA -->
+      <aside class="app-sidebar" aria-label="Navegación principal">
+        <div class="sidebar-header">
+          <div class="brand-group">
+            <div class="brand-logo">
+              <img src="ICON.png" alt="Logo MIS NOTAS" class="brand-logo-img">
+            </div>
+            <span class="brand-title truncate">MIS NOTAS</span>
+          </div>
+          <span class="badge badge-accent">v2.0</span>
+        </div>
+
+        <div class="sidebar-scroll">
+          <!-- Navegación general -->
+          <section aria-label="Vistas">
+            <h2 class="nav-section-title">Biblioteca</h2>
+            <ul class="nav-list">
+              <li>
+                <button type="button" class="nav-item is-active" data-nav-view="all" data-nav-label="Todas las notas">
+                  <span class="nav-item-label">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                      <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                    <span>Todas</span>
+                  </span>
+                  <span class="nav-count" id="count-all">0</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="nav-item" data-nav-view="favorites" data-nav-label="Favoritos">
+                  <span class="nav-item-label">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                    </svg>
+                    <span>Favoritos</span>
+                  </span>
+                  <span class="nav-count" id="count-favorites">0</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="nav-item" data-nav-view="trash" data-nav-label="Papelera">
+                  <span class="nav-item-label">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                      <path d="M10 11v6"></path>
+                      <path d="M14 11v6"></path>
+                    </svg>
+                    <span>Papelera</span>
+                  </span>
+                  <span class="nav-count" id="count-trash">0</span>
+                </button>
+              </li>
+            </ul>
+          </section>
+
+          <!-- Categorías dinámicas (CRUD en Fase 2) -->
+          <section aria-label="Categorías">
+            <div class="nav-section-title">
+              <span>Categorías</span>
+              <button type="button" class="nav-section-action" id="btn-new-category" title="Nueva categoría" aria-label="Nueva categoría">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+              </button>
+            </div>
+            <ul class="nav-list" id="categories-nav-list">
+              <!-- Categorías renderizadas de forma segura por js/app.js -->
+            </ul>
+          </section>
+
+          <!-- Módulos / Extensiones -->
+          <section aria-label="Módulos">
+            <h2 class="nav-section-title">Extensibilidad</h2>
+            <ul class="nav-list">
+              <li>
+                <button type="button" class="nav-item" id="btn-open-modules">
+                  <span class="nav-item-label">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                      <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                      <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                      <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                    </svg>
+                    <span>Módulos</span>
+                  </span>
+                  <span class="nav-count" id="modules-count-badge">0</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="nav-item" id="btn-open-templates">
+                  <span class="nav-item-label">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                      <polyline points="14 2 14 8 20 8"></polyline>
+                      <line x1="8" y1="13" x2="16" y2="13"></line>
+                      <line x1="8" y1="17" x2="13" y2="17"></line>
+                    </svg>
+                    <span>Plantillas</span>
+                  </span>
+                  <span class="nav-count" id="templates-count-badge">0</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="nav-item" id="btn-open-settings">
+                  <span class="nav-item-label">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <circle cx="12" cy="12" r="3"></circle>
+                      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                    <span>Configuración</span>
+                  </span>
+                </button>
+              </li>
+            </ul>
+          </section>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-footer-actions">
+            <button type="button" class="btn btn-primary btn-full" id="btn-connect-folder">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span id="btn-connect-folder-label" class="truncate">Conectar carpeta de datos</span>
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm btn-full hidden" id="btn-reload-folder" title="Volver a leer los archivos JSON desde la carpeta conectada">
+              Recargar desde disco
+            </button>
+            <div class="sidebar-backup-row">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-export-backup" title="Exportar backup completo en JSON">
+                Exportar JSON
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-import-backup" title="Importar backup completo desde JSON">
+                Importar JSON
+              </button>
+              <input type="file" id="backup-file-input" accept=".json,application/json" class="hidden" aria-label="Seleccionar archivo de respaldo JSON">
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 2. PANEL CENTRAL: BUSCADOR, ORDENACIÓN Y LISTADO DE NOTAS -->
+      <section class="notes-panel" aria-label="Listado de notas">
+        <header class="notes-panel-header">
+          <h1 class="notes-panel-title truncate" id="notes-panel-title">Todas las notas</h1>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-new-from-template" title="Crear nota desde plantilla (SAP, EDI, Redes, Programación)">
+              <span>Plantilla</span>
+            </button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-new-note" title="Crear nueva nota libre">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Nueva</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="notes-search-bar">
+          <div class="search-box">
+            <svg class="search-box-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="text"
+              id="search-input"
+              class="search-input"
+              placeholder="Buscar notas, lenguaje, SAP, EDI... (Ctrl+K)"
+              autocomplete="off"
+              aria-label="Buscar notas"
+            >
+            <button type="button" id="search-clear-btn" class="search-clear-btn hidden" aria-label="Limpiar búsqueda">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="notes-filters-row" aria-label="Filtros combinables">
+          <select id="filter-module-select" class="select-sm" aria-label="Filtrar por módulo">
+            <option value="">Módulo: Todos</option>
+          </select>
+          <select id="filter-editor-select" class="select-sm" aria-label="Filtrar por tipo de editor">
+            <option value="">Tipo: Todos</option>
+            <option value="texto">Texto normal</option>
+            <option value="codigo">Código</option>
+            <option value="edi">EDI (EDIFACT)</option>
+          </select>
+        </div>
+
+        <div class="notes-list-meta">
+          <span id="notes-count-meta">0 notas</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button type="button" class="btn btn-danger-ghost btn-sm hidden" id="btn-empty-trash" title="Vaciar papelera">
+              Vaciar
+            </button>
+            <select id="notes-sort-select" class="select-sm" aria-label="Ordenar notas">
+              <option value="fechaModificacion">Modificadas</option>
+              <option value="fechaCreacion">Creadas</option>
+              <option value="titulo">Título A-Z</option>
+              <option value="categoria">Categoría</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="notes-list" id="notes-list" role="list">
+          <!-- Tarjetas renderizadas de forma segura por js/app.js -->
+        </div>
+      </section>
+
+      <!-- 3. PANEL DERECHO: CABECERA, BARRA DE HERRAMIENTAS Y EDITOR ACTIVO -->
+      <main class="editor-panel" aria-label="Área de edición">
+        <!-- Estado vacío cuando no hay nota seleccionada -->
+        <div class="editor-empty-state hidden" id="editor-empty-state">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="12" y1="18" x2="12" y2="12"></line>
+            <line x1="9" y1="15" x2="15" y2="15"></line>
+          </svg>
+          <p class="editor-empty-title">Selecciona o crea una nota técnica</p>
+          <p>Organiza tus apuntes de SAP, EDI, redes y programación 100 % offline.</p>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-empty-new-note">Crear nueva nota</button>
+        </div>
+
+        <!-- Contenedor activo del editor -->
+        <div id="editor-active-container" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+          <header class="editor-header">
+            <div class="editor-header-top">
+              <input
+                type="text"
+                id="editor-title-input"
+                class="editor-title-input"
+                placeholder="Título de la nota técnica..."
+                maxlength="200"
+                aria-label="Título de la nota"
+              >
+              <div class="editor-actions">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-export-note" title="Exportar nota a TXT, Markdown o PDF">
+                  Exportar
+                </button>
+                <button type="button" class="btn-icon" id="btn-toggle-favorite" title="Marcar como favorita" aria-label="Marcar como favorita">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                  </svg>
+                </button>
+                <button type="button" class="btn-icon" id="btn-duplicate-note" title="Duplicar nota" aria-label="Duplicar nota">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                </button>
+                <button type="button" class="btn-icon" id="btn-trash-note" title="Mover a papelera" aria-label="Mover a papelera">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="editor-meta-row">
+              <select id="editor-category-select" class="select-sm" aria-label="Categoría de la nota"></select>
+              <select id="editor-type-select" class="select-sm" aria-label="Tipo de editor">
+                <option value="texto">Modo: Texto normal</option>
+                <option value="codigo">Modo: Código</option>
+                <option value="edi">Modo: EDI (EDIFACT)</option>
+              </select>
+              <select id="editor-lang-select" class="select-sm mono" aria-label="Lenguaje de código">
+                <option value="javascript">JavaScript</option>
+                <option value="python">Python</option>
+                <option value="powershell">PowerShell</option>
+                <option value="html">HTML</option>
+                <option value="css">CSS</option>
+                <option value="sql">SQL</option>
+                <option value="json">JSON</option>
+                <option value="xml">XML</option>
+                <option value="yaml">YAML</option>
+                <option value="bash">Bash / Shell</option>
+              </select>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-detect-lang" title="Detectar lenguaje automáticamente según el contenido">
+                Auto-detectar
+              </button>
+              <span id="editor-updated-text">Actualizado: —</span>
+            </div>
+          </header>
+
+          <!-- Barra de herramientas del editor -->
+          <div class="editor-toolbar" role="toolbar" aria-label="Herramientas de formato y editor">
+            <button type="button" class="toolbar-btn" data-insert="# " title="Insertar encabezado H1">H1</button>
+            <button type="button" class="toolbar-btn" data-insert="## " title="Insertar encabezado H2">H2</button>
+            <span class="toolbar-divider" aria-hidden="true"></span>
+            <button type="button" class="toolbar-btn" data-wrap="**" title="Negrita"><strong>B</strong></button>
+            <button type="button" class="toolbar-btn" data-wrap="*" title="Cursiva"><em>I</em></button>
+            <button type="button" class="toolbar-btn mono" data-wrap="`" title="Código inline">&lt;/&gt;</button>
+            <span class="toolbar-divider" aria-hidden="true"></span>
+            <button type="button" class="toolbar-btn" data-insert="```\n\n```" title="Bloque de código">Bloque</button>
+            <button type="button" class="toolbar-btn" data-insert="- " title="Lista">Lista</button>
+            <span class="toolbar-divider" aria-hidden="true"></span>
+            <button type="button" class="toolbar-btn" id="btn-editor-search" title="Buscar y reemplazar (Ctrl+F / Ctrl+H)">Buscar (Ctrl+F)</button>
+            <button type="button" class="toolbar-btn is-active" id="btn-toggle-wrap" title="Activar o desactivar ajuste de línea">Ajuste línea</button>
+            <button type="button" class="toolbar-btn" id="btn-copy-editor" title="Copiar selección o contenido completo al portapapeles">Copiar</button>
+            <button type="button" class="toolbar-btn" id="btn-download-snippet" title="Descargar selección o nota completa con extensión">Descargar archivo</button>
+          </div>
+
+          <div class="editor-body">
+            <!-- Aviso contextual cuando la nota está en la papelera -->
+            <div class="trash-banner hidden" id="editor-trash-banner">
+              <span>Esta nota está en la papelera. Puedes restaurarla o eliminarla definitivamente.</span>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-restore-note">Restaurar</button>
+                <button type="button" class="btn btn-danger btn-sm" id="btn-delete-permanent">Eliminar definitivamente</button>
+              </div>
+            </div>
+
+            <!-- Host de CodeMirror 6 offline -->
+            <div id="cm-editor-host" class="cm-editor-host" aria-label="Editor de contenido"></div>
+          </div>
+
+          <!-- Barra de estado informativa del editor (líneas, modo y detección visual EDI) -->
+          <div class="editor-info-bar" id="editor-info-bar">
+            <span id="editor-edi-info" class="editor-edi-badge"></span>
+            <span id="editor-stats-text" class="mono">0 líneas · 0 caracteres</span>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ====================================================================
+         BARRA DE ESTADO INFERIOR
+         ==================================================================== -->
+    <footer class="app-statusbar" aria-label="Barra de estado">
+      <div class="statusbar-group">
+        <span class="storage-indicator storage-indicator--disconnected" id="storage-indicator">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="storage-indicator-text">Sin carpeta conectada (guardado en navegador)</span>
+        </span>
+        <span class="statusbar-separator" aria-hidden="true"></span>
+        <span id="status-notes-count">0 notas</span>
+      </div>
+
+      <div class="statusbar-group">
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-manual-save" title="Guardar ahora (Ctrl+S)">Guardar (Ctrl+S)</button>
+        <span class="statusbar-separator" aria-hidden="true"></span>
+        <span class="mono">100% Local · Offline</span>
+        <span class="statusbar-separator" aria-hidden="true"></span>
+        <button type="button" class="theme-toggle-btn" id="btn-theme-toggle" aria-label="Cambiar tema claro u oscuro">
+          <svg id="theme-icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="theme-icon-moon" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <span id="theme-toggle-label">Tema Claro</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ======================================================================
+       MODAL REUTILIZABLE DE INFORMACIÓN Y CONFIRMACIÓN
+       ====================================================================== -->
+  <div class="modal-backdrop hidden" id="app-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-title">Información</h2>
+        <button type="button" class="btn-icon" id="modal-close-btn" aria-label="Cerrar diálogo">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm hidden" id="modal-cancel-btn">Cancelar</button>
+        <button type="button" class="btn btn-primary btn-sm" id="modal-confirm-btn">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL CRUD DE CATEGORÍAS
+       ====================================================================== -->
+  <div class="modal-backdrop hidden" id="category-modal" role="dialog" aria-modal="true" aria-labelledby="cat-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title" id="cat-modal-title">Nueva categoría</h2>
+        <button type="button" class="btn-icon" id="cat-modal-close-btn" aria-label="Cerrar formulario de categoría">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <form id="category-form">
+        <div class="modal-body">
+          <input type="hidden" id="cat-form-id" value="">
+          <div class="form-group">
+            <label class="form-label" for="cat-form-name">Nombre de la categoría</label>
+            <input type="text" id="cat-form-name" class="form-input" maxlength="60" placeholder="Ej. Ciberseguridad, Linux, SQL..." required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cat-form-color">Color identificador</label>
+            <div class="color-picker-row">
+              <input type="color" id="cat-form-color" class="color-input-native" value="#2563eb">
+              <button type="button" class="color-swatch" data-swatch="#2563eb" style="background:#2563eb" aria-label="Azul"></button>
+              <button type="button" class="color-swatch" data-swatch="#0ea5e9" style="background:#0ea5e9" aria-label="Cian"></button>
+              <button type="button" class="color-swatch" data-swatch="#8b5cf6" style="background:#8b5cf6" aria-label="Violeta"></button>
+              <button type="button" class="color-swatch" data-swatch="#10b981" style="background:#10b981" aria-label="Verde"></button>
+              <button type="button" class="color-swatch" data-swatch="#f59e0b" style="background:#f59e0b" aria-label="Ámbar"></button>
+              <button type="button" class="color-swatch" data-swatch="#ef4444" style="background:#ef4444" aria-label="Rojo"></button>
+              <button type="button" class="color-swatch" data-swatch="#64748b" style="background:#64748b" aria-label="Gris"></button>
+            </div>
+          </div>
+          <p class="form-error hidden" id="cat-form-error"></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" id="cat-modal-cancel-btn">Cancelar</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="cat-modal-submit-btn">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL DE EXPORTACIÓN (TXT, MARKDOWN Y PDF)
+       ====================================================================== -->
+  <div class="modal-backdrop hidden" id="export-modal" role="dialog" aria-modal="true" aria-labelledby="export-modal-title">
+    <div class="modal-dialog modal-dialog--wide">
+      <div class="modal-header">
+        <h2 class="modal-title" id="export-modal-title">Exportar nota</h2>
+        <button type="button" class="btn-icon" id="export-modal-close-btn" aria-label="Cerrar exportación">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="export-option-card">
+          <div>
+            <p class="manager-card-title">Texto plano (.txt)</p>
+            <p class="manager-card-desc">Conserva saltos de línea exactos sin alterar el contenido original.</p>
+            <div class="export-checkbox-row">
+              <label><input type="checkbox" id="export-txt-meta" checked> Incluir cabecera de metadatos</label>
+            </div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-do-export-txt">Exportar TXT</button>
+        </div>
+
+        <div class="export-option-card">
+          <div>
+            <p class="manager-card-title">Markdown (.md)</p>
+            <p class="manager-card-desc">Encabezado # Título, metadatos y bloques cercados automáticos para Código y EDI.</p>
+            <div class="export-checkbox-row">
+              <label><input type="checkbox" id="export-md-meta" checked> Incluir metadatos</label>
+            </div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-do-export-md">Exportar MD</button>
+        </div>
+
+        <div class="export-option-card">
+          <div>
+            <p class="manager-card-title">Documento PDF (Impresión limpia offline)</p>
+            <p class="manager-card-desc">Diseño optimizado @media print con fuente monoespaciada para Código y EDI.</p>
+            <div class="export-checkbox-row">
+              <label><input type="checkbox" id="export-pdf-lines" checked> Incluir numeración de líneas</label>
+              <label><input type="checkbox" id="export-pdf-colors" checked> Incluir colores de sintaxis</label>
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-do-export-pdf">Exportar PDF</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" id="export-modal-done-btn">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL GESTOR DE MÓDULOS (FASE 8)
+       ====================================================================== -->
+  <div class="modal-backdrop hidden" id="modules-modal" role="dialog" aria-modal="true" aria-labelledby="modules-modal-title">
+    <div class="modal-dialog modal-dialog--wide">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modules-modal-title">Gestor de Módulos</h2>
+        <button type="button" class="btn-icon" id="modules-modal-close-btn" aria-label="Cerrar gestor de módulos">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body modal-body--scroll">
+        <div class="manager-toolbar">
+          <span class="manager-card-desc">Activa, desactiva, crea o importa/exporta módulos en JSON con aislamiento de fallos.</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-import-module-json">Importar JSON</button>
+            <input type="file" id="module-import-input" accept=".json,application/json" class="hidden" aria-label="Importar módulo JSON">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-toggle-new-module-form">+ Nuevo módulo</button>
+          </div>
+        </div>
+
+        <form id="custom-module-form" class="manager-subform hidden">
+          <p class="manager-card-desc">Un módulo agrupa plantillas y configuración para un área técnica (ej. Oracle, Linux o Ciberseguridad). Solo necesitas indicar un nombre; luego podrás añadirle plantillas desde "Plantillas".</p>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="mod-form-name">Nombre del módulo</label>
+              <input type="text" id="mod-form-name" class="form-input" maxlength="60" placeholder="Ej. Ciberseguridad, Linux, Oracle..." required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="mod-form-color">Color y versión</label>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input type="color" id="mod-form-color" class="color-input-native" value="#2563eb">
+                <input type="text" id="mod-form-version" class="form-input" value="1.0.0" maxlength="16" placeholder="1.0.0">
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mod-form-desc">Descripción</label>
+            <input type="text" id="mod-form-desc" class="form-input" maxlength="200" placeholder="Describe para qué sirve este módulo...">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="mod-form-css">CSS opcional aislado (sin @import ni URLs externas)</label>
+            <textarea id="mod-form-css" class="form-textarea" placeholder="/* CSS opcional del módulo */"></textarea>
+          </div>
+          <p class="form-error hidden" id="mod-form-error"></p>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-new-module">Cancelar</button>
+            <button type="submit" class="btn btn-primary btn-sm">Crear módulo</button>
+          </div>
+        </form>
+
+        <div id="modules-manager-list" class="manager-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" id="modules-modal-done-btn">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL GESTOR DE PLANTILLAS (FASE 8 Y 9)
+       ====================================================================== -->
+  <div class="modal-backdrop hidden" id="templates-modal" role="dialog" aria-modal="true" aria-labelledby="templates-modal-title">
+    <div class="modal-dialog modal-dialog--wide">
+      <div class="modal-header">
+        <h2 class="modal-title" id="templates-modal-title">Plantillas técnicas</h2>
+        <button type="button" class="btn-icon" id="templates-modal-close-btn" aria-label="Cerrar gestor de plantillas">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body modal-body--scroll">
+        <div class="manager-toolbar">
+          <div class="filter-pills" id="templates-filter-pills"></div>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-new-template-form">+ Nueva plantilla</button>
+        </div>
+
+        <form id="template-crud-form" class="manager-subform hidden">
+          <input type="hidden" id="tpl-form-id" value="">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="tpl-form-name">Nombre de la plantilla</label>
+              <input type="text" id="tpl-form-name" class="form-input" maxlength="80" placeholder="Ej. Incidencia SAP" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="tpl-form-title">Título predeterminado de la nota</label>
+              <input type="text" id="tpl-form-title" class="form-input" maxlength="200" placeholder="Ej. Incidencia SAP — [Resumen]">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="tpl-form-desc">Descripción</label>
+            <input type="text" id="tpl-form-desc" class="form-input" maxlength="240" placeholder="Descripción breve de la plantilla...">
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="tpl-form-module">Módulo asociado</label>
+              <select id="tpl-form-module" class="form-input"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="tpl-form-category">Categoría por defecto</label>
+              <select id="tpl-form-category" class="form-input"></select>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="tpl-form-editor">Editor asociado</label>
+              <select id="tpl-form-editor" class="form-input">
+                <option value="texto">Texto normal</option>
+                <option value="codigo">Código</option>
+                <option value="edi">EDI (EDIFACT)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="tpl-form-lang">Lenguaje y color</label>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input type="text" id="tpl-form-lang" class="form-input mono" maxlength="40" placeholder="powershell, sql, edifact...">
+                <input type="color" id="tpl-form-color" class="color-input-native" value="#0ea5e9">
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="tpl-form-sections">Apartados estructurados (uno por línea)</label>
+            <textarea id="tpl-form-sections" class="form-textarea" placeholder="Módulo SAP&#10;Entorno (PRD/QAS/DEV)&#10;Transacción&#10;Solución"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="tpl-form-initial">Texto inicial personalizado (opcional; si se deja vacío se genera desde los apartados)</label>
+            <textarea id="tpl-form-initial" class="form-textarea" placeholder="Contenido inicial opcional..."></textarea>
+          </div>
+          <p class="form-error hidden" id="tpl-form-error"></p>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-cancel-template-form">Cancelar</button>
+            <button type="submit" class="btn btn-primary btn-sm" id="btn-submit-template-form">Guardar plantilla</button>
+          </div>
+        </form>
+
+        <div id="templates-manager-list" class="manager-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary btn-sm" id="templates-modal-done-btn">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL PANEL DE CONFIGURACIÓN Y DIAGNÓSTICO (FASES 10-12)
+       ====================================================================== -->
+  <div class="modal-backdrop hidden" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal-dialog modal-dialog--wide">
+      <div class="modal-header">
+        <h2 class="modal-title" id="settings-modal-title">Configuración y Diagnóstico</h2>
+        <button type="button" class="btn-icon" id="settings-modal-close-btn" aria-label="Cerrar configuración">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body modal-body--scroll">
+        <!-- 1. Apariencia y Editor -->
+        <div class="settings-section">
+          <h3 class="settings-section-title">Apariencia y Editor</h3>
+          <div class="settings-row">
+            <label for="cfg-theme-select">Tema visual</label>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <select id="cfg-theme-select" class="select-sm"></select>
+              <button type="button" class="btn btn-secondary btn-sm" id="cfg-btn-import-theme" title="Cargar un fichero .css de tema externo sin tocar themes.css">Importar tema (.css)</button>
+              <input type="file" id="cfg-theme-file-input" accept=".css,text/css" class="hidden" aria-label="Importar archivo de tema CSS">
+            </div>
+          </div>
+          <div id="cfg-custom-themes-list" class="manager-list"></div>
+          <div class="settings-row">
+            <label for="cfg-fontsize-input">Tamaño de fuente del editor (<span id="cfg-fontsize-val">14</span> px)</label>
+            <input type="range" id="cfg-fontsize-input" min="11" max="22" step="1" value="14">
+          </div>
+          <div class="settings-row">
+            <label for="cfg-autosave-select">Intervalo de autoguardado (debounce)</label>
+            <select id="cfg-autosave-select" class="select-sm">
+              <option value="400">400 ms (rápido)</option>
+              <option value="800">800 ms (recomendado)</option>
+              <option value="1500">1500 ms</option>
+              <option value="3000">3000 ms</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 2. Almacenamiento y Copias de Seguridad -->
+        <div class="settings-section">
+          <h3 class="settings-section-title">Almacenamiento OneDrive y Backups</h3>
+          <div class="settings-row">
+            <span>Carpeta de datos actual:</span>
+            <strong id="cfg-folder-status" class="mono">Sin carpeta conectada</strong>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="btn btn-primary btn-sm" id="cfg-btn-connect-folder">Cambiar / Conectar carpeta</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="cfg-btn-export-backup">Exportar backup JSON</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="cfg-btn-import-backup">Importar backup JSON</button>
+          </div>
+        </div>
+
+        <!-- 3. Conflictos detectados -->
+        <div class="settings-section">
+          <h3 class="settings-section-title">Conflictos de sincronización detectados</h3>
+          <div id="cfg-conflicts-list" class="manager-list"></div>
+        </div>
+
+        <!-- 4. Versionado y Pruebas de Integridad -->
+        <div class="settings-section">
+          <div class="settings-row">
+            <h3 class="settings-section-title">Autodiagnóstico e Integridad</h3>
+            <span id="cfg-version-info" class="badge mono">v2.0.0 · Schema v1</span>
+          </div>
+          <div>
+            <button type="button" class="btn btn-secondary btn-sm" id="cfg-btn-run-diagnostics">
+              Ejecutar pruebas de integridad
+            </button>
+          </div>
+          <div id="cfg-diagnostics-results" class="manager-list"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary btn-sm" id="settings-modal-done-btn">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contenedor dedicado para impresión limpia a PDF (@media print) -->
+  <div id="print-sheet" class="print-sheet" aria-hidden="true"></div>
+
+  <!-- ======================================================================
+       SCRIPTS CLÁSICOS EN ORDEN ESTRICTO (COMPATIBLE 100% CON file://)
+       ====================================================================== -->
+  <script src="libraries/codemirror/cm6-bundle.js"></script>
+  <script src="core/events.js"></script>
+  <script src="core/validation.js"></script>
+  <script src="core/migrations.js"></script>
+  <script src="core/module-api.js"></script>
+  <script src="core/diagnostics.js"></script>
+  <script src="modules/edi/edi-parser.js"></script>
+  <script src="modules/edi/edi-highlighter.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/categories.js"></script>
+  <script src="js/notes.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/autosave.js"></script>
+  <script src="js/backup.js"></script>
+  <script src="js/exporters.js"></script>
+  <script src="js/template-manager.js"></script>
+  <script src="js/module-manager.js"></script>
+  <script src="modules/sap/sap-module.js"></script>
+  <script src="modules/edi/edi-module.js"></script>
+  <script src="modules/redes/redes-module.js"></script>
+  <script src="modules/programacion/programacion-module.js"></script>
+  <script src="js/editor-manager.js"></script>
+  <script src="js/managers-ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

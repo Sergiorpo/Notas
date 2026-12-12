@@ -1,0 +1,49 @@
+/* ==========================================================================
+   MIS NOTAS v2.0 - css/themes/sepia.css
+   Tema externo independiente (Sepia Lectura) — Sin editar css/themes.css
+   Base recomendada: light
+   ========================================================================== */
+
+[data-theme="sepia"] {
+  color-scheme: light;
+
+  /* Superficies */
+  --bg-app: #f4ecd8;
+  --bg-sidebar: #efe5ce;
+  --bg-panel: #fbf6e9;
+  --bg-editor: #fdf9ef;
+  --bg-elevated: #fbf6e9;
+  --bg-hover: #e7dcc2;
+  --bg-active: rgba(161, 98, 7, 0.14);
+  --bg-input: #f3ead5;
+  --bg-code: #efe5ce;
+  --bg-statusbar: #efe5ce;
+
+  /* Bordes */
+  --border-subtle: #dfd2b5;
+  --border-strong: #c8b691;
+  --border-focus: #b45309;
+
+  /* Tipografía */
+  --text-primary: #3b2f1e;
+  --text-secondary: #5c4b32;
+  --text-muted: #7c6a4d;
+  --text-inverse: #ffffff;
+
+  /* Acentos */
+  --accent-primary: #b45309;
+  --accent-primary-hover: #92400e;
+  --accent-soft: rgba(180, 83, 9, 0.12);
+  --accent-ring: rgba(180, 83, 9, 0.25);
+
+  /* Resaltador EDIFACT / EANCOM */
+  --edi-envelope: #7e22ce;
+  --edi-envelope-bg: rgba(126, 34, 206, 0.1);
+  --edi-business: #1d4ed8;
+  --edi-segment: #047857;
+  --edi-sep-segment: #b91c1c;
+  --edi-sep-segment-bg: rgba(185, 28, 28, 0.12);
+  --edi-sep-element: #b45309;
+  --edi-sep-component: #0369a1;
+  --edi-escape: #7c6a4d;
+}

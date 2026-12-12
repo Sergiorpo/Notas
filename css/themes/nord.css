@@ -1,0 +1,49 @@
+/* ==========================================================================
+   MIS NOTAS v2.0 - css/themes/nord.css
+   Tema externo independiente (Nord Oscuro) — Sin editar css/themes.css
+   Base recomendada: dark
+   ========================================================================== */
+
+[data-theme="nord"] {
+  color-scheme: dark;
+
+  /* Superficies */
+  --bg-app: #242933;
+  --bg-sidebar: #2e3440;
+  --bg-panel: #323946;
+  --bg-editor: #2b303b;
+  --bg-elevated: #3b4252;
+  --bg-hover: #434c5e;
+  --bg-active: rgba(136, 192, 208, 0.18);
+  --bg-input: #3b4252;
+  --bg-code: #2e3440;
+  --bg-statusbar: #242933;
+
+  /* Bordes */
+  --border-subtle: #3b4252;
+  --border-strong: #4c566a;
+  --border-focus: #88c0d0;
+
+  /* Tipografía */
+  --text-primary: #eceff4;
+  --text-secondary: #d8dee9;
+  --text-muted: #9aa5b8;
+  --text-inverse: #2e3440;
+
+  /* Acentos */
+  --accent-primary: #88c0d0;
+  --accent-primary-hover: #8fbcbb;
+  --accent-soft: rgba(136, 192, 208, 0.16);
+  --accent-ring: rgba(136, 192, 208, 0.3);
+
+  /* Resaltador EDIFACT / EANCOM */
+  --edi-envelope: #b48ead;
+  --edi-envelope-bg: rgba(180, 142, 173, 0.2);
+  --edi-business: #81a1c1;
+  --edi-segment: #a3be8c;
+  --edi-sep-segment: #bf616a;
+  --edi-sep-segment-bg: rgba(191, 97, 106, 0.2);
+  --edi-sep-element: #ebcb8b;
+  --edi-sep-component: #88c0d0;
+  --edi-escape: #9aa5b8;
+}

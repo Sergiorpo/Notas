@@ -1,0 +1,49 @@
+/* ==========================================================================
+   MIS NOTAS v2.0 - css/themes/botanical-dark.css
+   Tema externo independiente (Botanical Dark) — Sin editar css/themes.css
+   Base recomendada: dark
+   ========================================================================== */
+
+[data-theme="botanical-dark"] {
+  color-scheme: dark;
+
+  /* Superficies (Basadas en el fondo pizarra y el verde bosque #134B42) */
+  --bg-app: #141a19;
+  --bg-sidebar: #101514;
+  --bg-panel: #192220;
+  --bg-editor: #131918;
+  --bg-elevated: #1e2927;
+  --bg-hover: #243330;
+  --bg-active: rgba(238, 168, 59, 0.14);
+  --bg-input: #17201e;
+  --bg-code: #111716;
+  --bg-statusbar: #101514;
+
+  /* Bordes (Derivados de #134B42 y #80917D) */
+  --border-subtle: #243532;
+  --border-strong: #37504b;
+  --border-focus: #EEA83B;
+
+  /* Tipografía (Crema cálido y tonos salvia #AEBA8A / #80917D) */
+  --text-primary: #eef1ec;
+  --text-secondary: #AEBA8A;
+  --text-muted: #80917D;
+  --text-inverse: #101514;
+
+  /* Acentos (Ámbar dorado #EEA83B y terracota #CA763B) */
+  --accent-primary: #EEA83B;
+  --accent-primary-hover: #f3b85b;
+  --accent-soft: rgba(238, 168, 59, 0.14);
+  --accent-ring: rgba(238, 168, 59, 0.28);
+
+  /* Resaltador EDIFACT / EANCOM (Contrastes de la paleta botánica) */
+  --edi-envelope: #EEA83B;
+  --edi-envelope-bg: rgba(238, 168, 59, 0.13);
+  --edi-business: #5ec2b0;
+  --edi-segment: #AEBA8A;
+  --edi-sep-segment: #e06d53;
+  --edi-sep-segment-bg: rgba(224, 109, 83, 0.14);
+  --edi-sep-element: #CA763B;
+  --edi-sep-component: #80917D;
+  --edi-escape: #80917D;
+}
