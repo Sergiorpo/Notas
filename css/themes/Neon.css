@@ -1,0 +1,49 @@
+/* ==========================================================================
+   MIS NOTAS v2.0 - css/themes/focus-glow.css
+   Tema externo independiente (Focus Glow Dark) — Sin editar css/themes.css
+   Base recomendada: dark
+   ========================================================================== */
+
+[data-theme="focus-glow"] {
+  color-scheme: dark;
+
+  /* Superficies (Carbón profundo y tarjetas elevadas) */
+  --bg-app: #0f0f13;
+  --bg-sidebar: #14141a;
+  --bg-panel: #181820;
+  --bg-editor: #121218;
+  --bg-elevated: #1e1e28;
+  --bg-hover: #242430;
+  --bg-active: rgba(56, 189, 248, 0.14);
+  --bg-input: #1c1c24;
+  --bg-code: #15151c;
+  --bg-statusbar: #131318;
+
+  /* Bordes */
+  --border-subtle: #262633;
+  --border-strong: #37374a;
+  --border-focus: #38bdf8;
+
+  /* Tipografía */
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --text-inverse: #0f172a;
+
+  /* Acentos (Azul eléctrico / Cian luminoso) */
+  --accent-primary: #38bdf8;
+  --accent-primary-hover: #7dd3fc;
+  --accent-soft: rgba(56, 189, 248, 0.14);
+  --accent-ring: rgba(56, 189, 248, 0.28);
+
+  /* Resaltador EDIFACT / EANCOM (Paleta neón pastel de la referencia) */
+  --edi-envelope: #c084fc;
+  --edi-envelope-bg: rgba(192, 132, 252, 0.14);
+  --edi-business: #38bdf8;
+  --edi-segment: #34d399;
+  --edi-sep-segment: #fb7185;
+  --edi-sep-segment-bg: rgba(251, 113, 133, 0.15);
+  --edi-sep-element: #fb923c;
+  --edi-sep-component: #facc15;
+  --edi-escape: #94a3b8;
+}
