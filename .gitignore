@@ -1,0 +1,13 @@
+# Accesos directos locales de Windows (contienen rutas absolutas del equipo)
+*.lnk
+
+# Datos personales si se conectase por error la carpeta raíz del proyecto
+notas/
+backups/
+categorias.json
+configuracion.json
+
+# Archivos temporales del sistema
+Thumbs.db
+desktop.ini
+.DS_Store

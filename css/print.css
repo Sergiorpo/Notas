@@ -1,0 +1,160 @@
+/* ==========================================================================
+   MIS NOTAS v2.0 - css/print.css
+   Hoja de estilos dedicada para exportación limpia a PDF (@media print)
+   100% offline, sin librerías externas
+   ========================================================================== */
+
+/* Oculto en pantalla normal */
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  @page {
+    margin: 16mm 14mm;
+    size: auto;
+  }
+
+  html,
+  body {
+    height: auto !important;
+    width: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    color: #111827 !important;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif !important;
+    font-size: 11pt !important;
+    line-height: 1.5 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  /* Ocultar toda la interfaz interactiva */
+  .app-shell,
+  .modal-backdrop {
+    display: none !important;
+  }
+
+  /* Mostrar únicamente la hoja imprimible */
+  .print-sheet {
+    display: block !important;
+    width: 100% !important;
+    color: #111827 !important;
+    background: #ffffff !important;
+  }
+
+  .print-header {
+    border-bottom: 2px solid #1e293b;
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+  }
+
+  .print-title {
+    font-size: 18pt;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 6px;
+    word-break: break-word;
+  }
+
+  .print-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 9pt;
+    color: #475569;
+  }
+
+  .print-meta-item {
+    display: inline-block;
+  }
+
+  .print-content {
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-size: 10.5pt;
+    line-height: 1.55;
+    color: #111827;
+  }
+
+  /* Modo monoespaciado para Código y EDI */
+  .print-content--mono {
+    font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+    font-size: 9.2pt;
+    line-height: 1.5;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 10px 12px;
+  }
+
+  /* Tabla de líneas numeradas para PDF */
+  .print-lines-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: "Cascadia Code", Consolas, "Courier New", monospace;
+    font-size: 9pt;
+    line-height: 1.48;
+  }
+
+  .print-lines-table tr {
+    page-break-inside: avoid;
+  }
+
+  .print-line-num {
+    width: 36px;
+    padding: 0 10px 0 2px;
+    text-align: right;
+    color: #64748b;
+    border-right: 1px solid #cbd5e1;
+    user-select: none;
+    vertical-align: top;
+  }
+
+  .print-line-code {
+    padding: 0 4px 0 10px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    vertical-align: top;
+  }
+
+  /* Colores de sintaxis opcionales en impresión */
+  .print-sheet--no-colors .cm-edi-envelope,
+  .print-sheet--no-colors .cm-edi-business,
+  .print-sheet--no-colors .cm-edi-segment,
+  .print-sheet--no-colors .cm-edi-sep-segment,
+  .print-sheet--no-colors .cm-edi-sep-element,
+  .print-sheet--no-colors .cm-edi-sep-component,
+  .print-sheet--no-colors .cm-edi-escape,
+  .print-sheet--no-colors .print-code-kw,
+  .print-sheet--no-colors .print-code-str,
+  .print-sheet--no-colors .print-code-comment {
+    color: #111827 !important;
+    background: transparent !important;
+    font-weight: normal !important;
+  }
+
+  .print-code-kw {
+    color: #6d28d9;
+    font-weight: 600;
+  }
+
+  .print-code-str {
+    color: #15803d;
+  }
+
+  .print-code-comment {
+    color: #64748b;
+    font-style: italic;
+  }
+
+  .print-footer {
+    margin-top: 18px;
+    padding-top: 8px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 8.5pt;
+    color: #64748b;
+    display: flex;
+    justify-content: space-between;
+  }
+}
